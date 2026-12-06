@@ -13,7 +13,7 @@ from app.cartpole_view import (
     train_random,
     train_reinforce,
 )
-from app.letter_view import build_chromosome, config_summary
+from app.letter_view import DATA_DIRECTORY, build_chromosome, config_summary
 from src.genetic.hyperparams_chromosome import DEFAULT_CONFIG, decode
 from src.networks.numpy_mlp import random_chromosome
 from src.environments.cartpole_eval import CARTPOLE_ARCHITECTURE
@@ -102,7 +102,8 @@ def test_application_renders_without_exceptions() -> None:
     )
     application.run()
     assert not application.exception
-    assert len(application.tabs) == 4
+    expected_tabs = 4 if DATA_DIRECTORY.exists() else 2
+    assert len(application.tabs) == expected_tabs
 
 
 def main() -> None:
