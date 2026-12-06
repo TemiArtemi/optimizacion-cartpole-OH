@@ -2,7 +2,7 @@
 
 Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación**. Se actualiza al cerrar cada subtarea. Los detalles técnicos no van aquí, sino en el chat y en la memoria.
 
-**Última actualización:** 2026-11-15
+**Última actualización:** 2026-12-06
 
 ---
 
@@ -69,7 +69,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 
 - [ ] Memoria según la estructura del enunciado (incluye apartado de uso de IA): borrador completo en `memoria/` (compila con `tectonic memoria/main.tex` desde la raíz), pendiente de revisión del equipo.
 - [x] README definitivo con instalación, ejecución y regeneración de experimentos.
-- [x] Regeneración de tablas y figuras a partir de scripts reproducibles (los tres experimentos de NumPy reproducen bytes idénticos; la vertiente PyTorch es exacta por máquina con diferencias de cuarto decimal entre CPUs, documentado).
+- [x] Regeneración de tablas y figuras a partir de scripts reproducibles (AG y búsqueda aleatoria reproducen cifras idénticas entre máquinas; REINFORCE y PyTorch varían entre CPUs por BLAS, documentado). Corregido el conteo de episodios y el fitness compartido de la aleatoria (2026-12-06).
 - [ ] Presentación opcional (decidir cuando haya resultados).
 
 ### Ampliaciones posibles (sin comprometer)
