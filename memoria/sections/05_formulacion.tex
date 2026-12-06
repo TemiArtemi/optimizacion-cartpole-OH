@@ -50,7 +50,7 @@ Un cromosoma mixto $x \in \mathcal{X} \subset \mathbb{R}^{10}$ donde siete genes
   b &= 2^{m}, \ m \in \{4,\dots,8\} \quad \text{(tamaño de lote)}. &&
 \end{align}
 }
-Las tasas de aprendizaje y el weight decay se codifican en escala logarítmica porque su efecto es multiplicativo: un paso aditivo pequeño en $u$ equivale a un factor constante en $\eta$. El \emph{dropout} \citep{srivastava2014} apaga unidades al azar durante el entrenamiento para limitar su coadaptación.
+Las tasas de aprendizaje y el weight decay se codifican en escala logarítmica porque su efecto es multiplicativo: un paso aditivo pequeño en $u$ equivale a un factor constante en $\eta$. El \emph{dropout} apaga unidades al azar durante el entrenamiento para limitar su coadaptación.
 
 \paragraph{Procedimiento interior (caja negra).}
 Dado $x$, se construye la red $f_{w}$ con la configuración decodificada $\theta(x)$ y se entrena $E = 20$ épocas con descenso por gradiente (Adam \citep{kingma2015}, entropía cruzada) sobre el conjunto de entrenamiento $D_{\text{train}}$, obteniendo pesos $w^*(x)$ deterministas dada la semilla. La puntuación es la exactitud en validación

@@ -3,8 +3,7 @@
 
 \subsection{Optimización evolutiva: origen y familia de métodos}
 
-Los algoritmos genéticos nacen del trabajo de Holland \cite{holland1975}, formalizados por Goldberg \cite{goldberg1989}, y evolucionan poblaciones de candidatos mediante selección, recombinación y mutación sin requerir información de gradiente. En paralelo, las estrategias evolutivas de Rechenberg \cite{rechenberg1973} y Schwefel \cite{schwefel1995} optimizan variables reales mediante mutación adaptativa; su versión moderna, CMA-ES \citep{hansen2001}, es hoy una referencia en optimización de caja negra continua y se cita como alternativa escalable al aprendizaje por refuerzo. Goldberg y Holland \cite{goldberg89schema} revisan la intersección entre algoritmos genéticos y aprendizaje automático.
-
+Los algoritmos genéticos nacen del trabajo de Holland \cite{holland1975}, formalizados por Goldberg \cite{goldberg1989}, y evolucionan poblaciones de candidatos mediante selección, recombinación y mutación sin requerir información de gradiente. En paralelo, las estrategias evolutivas optimizan variables reales mediante mutación adaptativa; su versión moderna, CMA-ES \citep{hansen2001}, es hoy una referencia en optimización de caja negra continua y se cita como alternativa escalable al aprendizaje por refuerzo.
 \subsection{Neuroevolución en tres niveles}
 
 Aplicar evolución a redes neuronales admite tres granularidades distintas \citep{yao1999}:
@@ -14,7 +13,7 @@ Aplicar evolución a redes neuronales admite tres granularidades distintas \cite
 
 \subsection{Métodos de gradiente para control y su contraste con la evolución}
 
-El estimador REINFORCE \citep{williams1992} actualiza la política en la dirección del gradiente esperado del log-verosimilitud ponderado por la recompensa; su teoría con aproximadores de función se fija en Sutton et al. \cite{sutton1999}. Es el método canónico de \emph{policy gradient} y la referencia clásica de ``entrenamiento con retropropagación'' frente a la que queremos comparar la evolución. En entornos de control como CartPole \citep{brockman2016}, la recompensa es un indicador de supervivencia no diferenciable respecto a los pesos (el $\arg\max$ de la política hace la función plano por tramos), lo que justifica el uso de métodos de caja negra como el AG \citep{goldberg1989}.
+El estimador REINFORCE \citep{williams1992} actualiza la política en la dirección del gradiente esperado del log-verosimilitud ponderado por la recompensa. Es el método canónico de \emph{policy gradient} y la referencia clásica de ``entrenamiento con retropropagación'' frente a la que queremos comparar la evolución. En entornos de control como CartPole \citep{towers2024}, la recompensa es un indicador de supervivencia no diferenciable respecto a los pesos (el $\arg\max$ de la política hace la función plano por tramos), lo que justifica el uso de métodos de caja negra como el AG \citep{goldberg1989}.
 
 \subsection{Búsqueda de hiperparámetros}
 
