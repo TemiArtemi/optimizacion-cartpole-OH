@@ -13,7 +13,7 @@ El repositorio separa por responsabilidades el dominio, la evolución y los expe
   \item \texttt{src/baselines/}: \texttt{reinforce.py} (línea base de gradiente en NumPy puro, con retropropagación manual).
   \item \texttt{src/uci/}, \texttt{data/}: descarga, parsing y preprocesado del dataset.
   \item \texttt{src/utils/}: métricas compartidas, gráficas en español y utilidades de semillas.
-  \item \texttt{tests/} (seis baterías), \texttt{experiments/} (cinco scripts reproducibles), \texttt{results/} (figuras y logs).
+  \item \texttt{tests/} (siete baterías), \texttt{experiments/} (cinco scripts reproducibles), \texttt{results/} (figuras y logs).
 \end{itemize}
 }
 
@@ -37,9 +37,9 @@ Como herramienta de apoyo para la presentación opcional (no forma parte de los 
 
 \begin{enumerate}
   \item \textbf{La búsqueda aleatoria saturaba CartPole.} Con la red pequeña de 58 pesos, los controladores aleatorios que estabilizaban el polo eran demasiado densos: la suerte competía con la evolución. Se corrigió el protocolo (fitness robusto con condiciones iniciales nuevas en cada evaluación) y se aumentó la red a $(4,16,16,2)$, donde la evolución sí aporta de forma medible.
-  \item \textbf{El módulo de velocidad medía el arranque de procesos.} Las primeras mediciones daban speedup $0{,}17\times$: el cronómetro incluía el arranque de los trabajadores (segundos, por importar \texttt{gymnasium} en un sistema de ficheros lento). Se añadió una calentamiento explícito con un flujo de semillas separado.
+  \item \textbf{El módulo de velocidad medía el arranque de procesos.} Las primeras mediciones daban speedup $0{,}17\times$: el cronómetro incluía el arranque de los trabajadores (segundos, por importar \texttt{gymnasium} en un sistema de ficheros lento). Se añadió un calentamiento explícito con un flujo de semillas separado.
   \item \textbf{REINFORCE colapsó con tasa $0{,}01$.} La actualización suma gradientes de hasta 500 pasos y destruyó la política (media final $\approx 9{,}4$). La sonda con $0{,}001$ y $0{,}0001$ mostró que solo $10^{-3}$ aprende de forma estable; se cambió el valor por defecto con la evidencia medida.
-  \item \textbf{Perturbar la solución la destruía.} Para construir la población ``evolucionada'' del benchmark se añadió ruido $\sigma = 0{,}01$ al mejor cromosoma y la media se desplomó de 500 a 59: un controlador resuelto vive en el filo del caja (cambios mínimos en los pesos invierten decisiones de empuje). Se usaron réplicas exactas.
+  \item \textbf{Perturbar la solución la destruía.} Para construir la población ``evolucionada'' del benchmark se añadió ruido $\sigma = 0{,}01$ al mejor cromosoma y la media se desplomó de 500 a 59: un controlador resuelto vive al filo de la navaja (cambios mínimos en los pesos invierten decisiones de empuje). Se usaron réplicas exactas.
   \item \textbf{Ruido de fin de línea en Git.} Windows/VS Code reescribía los ficheros con CRLF y ensuciaba cada diff; se añadió \texttt{.gitattributes} con \texttt{eol=lf}.
-  \item \textbf{Incompatibilidad de versiones.} Los \texttt{pines} de \texttt{requirements.txt} (p.\ ej.\ \texttt{numpy==2.2.6}) no tienen ruedas para Python 3.14; se documentó la versión soportada y se ejecutó el desarrollo con numpy 2.5.4 sin observar diferencias funcionales.
+  \item \textbf{Incompatibilidad de versiones.} Las versiones fijadas en \texttt{requirements.txt}, como \texttt{numpy==2.2.6}, no tienen ruedas para Python 3.14; se documentó la versión soportada y se ejecutó el desarrollo con numpy 2.5.4 sin observar diferencias funcionales.
 \end{enumerate}

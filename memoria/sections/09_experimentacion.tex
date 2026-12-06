@@ -9,7 +9,7 @@ Todos los experimentos comparten un protocolo de rigor: (i) \emph{igualdad de pr
 
 Se cronometra la misma tarea de evaluación de poblaciones de 50 redes $(4,16,16,2)$ con 5 repeticiones por configuración, en una máquina de 12 núcleos, con calentamiento previo de los procesos. Dos cargas de trabajo: \emph{ligera} (población aleatoria, episodios de $\approx$10 pasos) y \emph{pesada} (población evolucionada que sobrevive episodios completos, la situación real de las generaciones tardías).
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Tiempo medio por población (s) y aceleración frente al secuencial.}
   \label{tab:speedup}
@@ -25,9 +25,9 @@ Se cronometra la misma tarea de evaluación de poblaciones de 50 redes $(4,16,16
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.95\linewidth]{parallel_speedup.png}
+  \includegraphics[width=0.85\linewidth]{parallel_speedup.png}
   \caption{Tiempo de evaluación (izquierda, escala logarítmica) y aceleración frente al ideal (derecha) para cargas ligera y pesada.}
   \label{fig:speedup}
 \end{figure}
@@ -38,7 +38,7 @@ La carga pesada alcanza \textbf{4,76$\times$ con 12 procesos}, mientras la liger
 
 Con la red $(4,16,16,2)$, población 50, 3000 evaluaciones y 5 semillas (figura~\ref{fig:cartpole}):
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \small
   \caption{Resultados en CartPole-v1 (5 semillas, 3000 evaluaciones).}
@@ -53,9 +53,9 @@ Con la red $(4,16,16,2)$, población 50, 3000 evaluaciones y 5 semillas (figura~
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{phase1_ga_vs_random.png}
+  \includegraphics[width=0.78\linewidth]{phase1_ga_vs_random.png}
   \caption{CartPole-v1 (red 4-16-16-2): mejor hasta la fecha frente a evaluaciones, media de 5 semillas con banda de una desviación típica.}
   \label{fig:cartpole}
 \end{figure}
@@ -66,7 +66,7 @@ Ambos métodos resuelven las 5 semillas con este presupuesto, así que la difere
 
 Cuatro configuraciones (selección $\times$ cruce) con 5 semillas y 3000 evaluaciones cada una, todo lo demás idéntico:
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Evaluaciones hasta la puntuación perfecta (media $\pm$ dt sobre las 5 semillas).}
   \label{tab:operadores}
@@ -82,9 +82,9 @@ Cuatro configuraciones (selección $\times$ cruce) con 5 semillas y 3000 evaluac
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{operator_comparison.png}
+  \includegraphics[width=0.78\linewidth]{operator_comparison.png}
   \caption{Comparación de operadores genéticos en CartPole-v1 (red 4-16-16-2).}
   \label{fig:operadores}
 \end{figure}
@@ -95,7 +95,7 @@ Todas las configuraciones saturan la tarea, así que la discriminación está en
 
 Las tres compiten con el mismo presupuesto de 9000 episodios (el AG y la aleatoria lo consumen como 3000 evaluaciones $\times$ 3 episodios; REINFORCE entrena 9000 episodios), sobre un eje común de episodios jugados:
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Comparación con igual presupuesto de 9000 episodios (5 semillas).}
   \label{tab:tresmetodos}
@@ -110,20 +110,20 @@ Las tres compiten con el mismo presupuesto de 9000 episodios (el AG y la aleator
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{reinforce_comparison.png}
+  \includegraphics[width=0.78\linewidth]{reinforce_comparison.png}
   \caption{Comparación con igual presupuesto de episodios en CartPole-v1 (red 4-16-16-2).}
   \label{fig:tresmetodos}
 \end{figure}
 
-El AG alcanza el óptimo con \textbf{2,1}$\times$ menos episodios que la aleatoria y \textbf{2,7}$\times$ menos que REINFORCE; junto con la aleatoria resuelve las 5 semillas, mientras que REINFORCE resuelve 4. Los episodios hasta el óptimo se cuentan al completar cada generación del AG (150 episodios), de modo que 1410 equivale exactamente a las 470 evaluaciones de la tabla anterior por 3 episodios. El criterio de éxito es más laxo para REINFORCE (un solo episodio de 500, frente a la media de 3 episodios del fitness del AG), por lo que su comparación con el AG es, si acaso, favorable a REINFORCE. La curva de REINFORCE muestra su patrón clásico: meseta inicial $\approx$100 pasos durante 2000 episodios, despegue entre 2200 y 3500 y techo con banda muy ancha (alto sesgo de varianza del estimador de política). Con la tasa $0{,}01$ aprobada inicialmente la política \emph{colapsaba}; la sonda con $10^{-3}$ fue la más rápida que aprende de forma estable.
+El AG alcanza el óptimo con \textbf{2,1}$\times$ menos episodios que la aleatoria y \textbf{2,7}$\times$ menos que REINFORCE; junto con la aleatoria resuelve las 5 semillas, mientras que REINFORCE resuelve 4. Los episodios hasta el óptimo se cuentan al completar cada generación del AG (150 episodios), de modo que 1410 equivale exactamente a las 470 evaluaciones de la tabla anterior por 3 episodios. El criterio de éxito es más laxo para REINFORCE (un solo episodio de 500, frente a la media de 3 episodios del fitness del AG), por lo que su comparación con el AG es, si acaso, favorable a REINFORCE. La curva de REINFORCE muestra su patrón clásico: meseta inicial $\approx$100 pasos durante 2000 episodios, despegue entre 2200 y 3500 y techo con banda muy ancha (alta varianza del estimador de política). Con la tasa $0{,}01$ aprobada inicialmente la política \emph{colapsaba}; la sonda con $10^{-3}$ fue la más rápida que aprende de forma estable.
 
 \subsection{Letter Recognition: arquitectura e hiperparámetros}
 
 Presupuesto de 240 evaluaciones por semilla (población 20, 20 épocas de entrenamiento cada evaluación, 8 procesos), fitness en validación y evaluación final en test:
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \small
   \caption{Exactitud (media $\pm$ dt, 5 semillas) en Letter Recognition.}
@@ -139,9 +139,9 @@ Presupuesto de 240 evaluaciones por semilla (población 20, 20 épocas de entren
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{phase3_ga_vs_random.png}
+  \includegraphics[width=0.78\linewidth]{phase3_ga_vs_random.png}
   \caption{Letter Recognition: AG frente a búsqueda aleatoria y a la configuración por defecto (media de validación).}
   \label{fig:letter}
 \end{figure}

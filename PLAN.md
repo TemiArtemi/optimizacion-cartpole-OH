@@ -30,7 +30,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 
 ### Tarea inmediata
 
-- **Fase 4:** revisión conjunta de la memoria (`memoria/sections/`, especialmente la sección 13 de uso de IA) y de la interfaz (`app/`); pulido final y decisión sobre la presentación opcional.
+- **Fase 4:** revisión conjunta de la memoria (`memoria/sections/`, especialmente la sección de uso de IA, `13_uso_ia.tex`) y de la interfaz (`app/`); pulido final y decisión sobre la presentación opcional.
 
 ---
 
