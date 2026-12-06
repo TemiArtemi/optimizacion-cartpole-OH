@@ -43,7 +43,7 @@ Gen a gen, cada hijo toma el valor de uno de los progenitores con probabilidad $
 Mezcla máxima, ideal cuando los genes son independientes: es el cruce empleado en el cromosoma de 10 hiperparámetros, donde cada gen codifica una decisión distinta.
 
 \paragraph{BLX-$\alpha$.}
-Para pesos reales, cada gen hijo se muestrea uniformemente del intervalo que une a los progenitores ampliado un factor $\alpha = 0{,}5$ a ambos lados, con $d_j = |a_j - b_j|$:
+Propuesto por Eshelman y Schaffer \citep{eshelman1993} para variables reales, cada gen hijo se muestrea uniformemente del intervalo que une a los progenitores ampliado un factor $\alpha = 0{,}5$ a ambos lados, con $d_j = |a_j - b_j|$:
 \begin{equation}
   h_j \sim \mathcal{U}\!\left( \min(a_j, b_j) - \alpha d_j,\ \max(a_j, b_j) + \alpha d_j \right).
 \end{equation}
