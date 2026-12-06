@@ -2,7 +2,7 @@
 
 \subsection{Herramientas utilizadas}
 
-El proyecto se ha desarrollado con un \emph{agente de programación} basado en modelos de lenguaje (OpenCode con modelos tipo GPT/Claude/Gemini según disponibilidad), interactuando en el chat en inglés y con el código y la documentación en los idiomas exigidos por las reglas del repositorio (código en inglés, documentación y figuras en español). No se ha empleado ninguna librería de algoritmos genéticos: todo el núcleo evolutivo es implementación propia, como exige el enunciado.
+El proyecto se ha desarrollado con ayuda de dos herramientas de IA: OpenCode, un \emph{agente de programación} basado en modelos de lenguaje, con el que la interacción en el chat fue en inglés, y Claude (Claude Code y asistente conversacional), empleado entre otros usos para comprender los conceptos del proyecto. El código y la documentación siguen los idiomas exigidos por las reglas del repositorio (código en inglés, documentación y figuras en español). No se ha empleado ninguna librería de algoritmos genéticos: todo el núcleo evolutivo es implementación propia, como exige el enunciado.
 
 \subsection{Tareas encomendadas a la IA}
 
@@ -11,6 +11,7 @@ El proyecto se ha desarrollado con un \emph{agente de programación} basado en m
   \item \textbf{Diseño por fases}: planteamiento iterativo del plan de trabajo (\texttt{PLAN.md}) con opciones y preguntas de decisión en cada punto abierto (criterio de parada, presupuesto de evaluaciones, paralelización, configuración de REINFORCE).
   \item \textbf{Generación y revisión de código}: implementación de los módulos de la Fase 0 a la 3 (motor, operadores, evaluadores paralelos, REINFORCE, preprocesado UCI) y revisión cruzada del trabajo de otro miembro del equipo.
   \item \textbf{Diagnóstico experimental}: diseño e interpretación de sondas de validación (colapso de REINFORCE con tasa $0{,}01$, medición de \texttt{speedup} con arranque de procesos, densidad de soluciones aleatorias en CartPole).
+  \item \textbf{Interfaz de demostración}: desarrollo de la interfaz web con Streamlit de la carpeta \texttt{app/} (entrenamiento en vivo en CartPole, animación del controlador aprendido y configurador de la vertiente UCI), como apoyo a la presentación y sin modificar el código de \texttt{src/}.
   \item \textbf{Redacción}: borradores de esta memoria y del README, siempre a partir de resultados reales de ejecuciones del propio código.
 \end{enumerate}
 
