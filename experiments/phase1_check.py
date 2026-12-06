@@ -50,11 +50,10 @@ def make_fitness(run_seed: int) -> object:
 
 def run_one_seed(seed: int) -> tuple[EvolutionResult, EvolutionResult, float, float]:
     """Runs the genetic algorithm and random search for one seed and times both."""
-    fitness = make_fitness(seed)
     mutation = functools.partial(gaussian_mutation, rate=0.1, sigma=0.1)
     start = time.perf_counter()
     genetic = run_genetic_algorithm(
-        fitness_fn=fitness,
+        fitness_fn=make_fitness(seed),
         init_fn=init_chromosome,
         selection_fn=tournament_selection,
         crossover_fn=one_point_crossover,
@@ -66,7 +65,7 @@ def run_one_seed(seed: int) -> tuple[EvolutionResult, EvolutionResult, float, fl
     genetic_seconds = time.perf_counter() - start
     start = time.perf_counter()
     random_baseline = run_random_search(
-        fitness_fn=fitness,
+        fitness_fn=make_fitness(seed),
         init_fn=init_chromosome,
         population_size=POPULATION_SIZE,
         max_evaluations=MAX_EVALUATIONS,

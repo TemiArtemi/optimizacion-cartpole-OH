@@ -13,11 +13,11 @@ random.seed=1.fitness=500.00
 random.seed=2.fitness=500.00
 random.seed=3.fitness=500.00
 random.seed=4.fitness=500.00
-reinforce.seed=0.best=483.00
+reinforce.seed=0.best=500.00
 reinforce.seed=1.best=500.00
-reinforce.seed=2.best=338.00
+reinforce.seed=2.best=417.00
 reinforce.seed=3.best=500.00
 reinforce.seed=4.best=500.00
-genetic.mean=500.00.std=0.00.solved=1.00.target_mean=1261.00.target_std=952.23
-random.mean=500.00.std=0.00.solved=1.00.target_mean=2791.00.target_std=2198.41
-reinforce.mean=464.20.std=70.93.solved=0.60.target_mean=3932.67.target_std=1511.20
+genetic.mean=500.00.std=0.00.solved=1.00.target_mean=1410.00.target_std=952.23
+random.mean=500.00.std=0.00.solved=1.00.target_mean=2940.00.target_std=2198.41
+reinforce.mean=483.40.std=37.12.solved=0.80.target_mean=3817.50.target_std=2155.15

@@ -98,8 +98,10 @@ def run_reinforce_for_seed(run_seed: int) -> np.ndarray:
 
 
 def expand_generation_curve(result: EvolutionResult) -> np.ndarray:
-    """Repeats each generation best across the episodes it consumed, one value per episode."""
-    return np.repeat(result.best_curve, POPULATION_SIZE * EPISODES_PER_EVALUATION).astype(np.float64)
+    """Repeats each generation best across the episodes it consumed, credited only once the generation is complete."""
+    block = POPULATION_SIZE * EPISODES_PER_EVALUATION
+    repeated = np.repeat(result.best_curve, block).astype(np.float64)
+    return np.concatenate([np.zeros(block - 1), repeated[: repeated.size - (block - 1)]])
 
 
 def episode_axis() -> np.ndarray:
