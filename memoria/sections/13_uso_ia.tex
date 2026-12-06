@@ -18,9 +18,9 @@ El proyecto se ha desarrollado con ayuda de dos herramientas de IA: OpenCode, un
 \subsection{Ejemplos de peticiones relevantes}
 
 \begin{itemize}
-  \item ``\emph{Why do we have 386 weights to train? I thought there were only two, one associated to moving the cart to the left and the other one to the right...}'': petición que forzó a justificar la arquitectura de la red y el papel de cada parámetro.
-  \item ``\emph{Can you explain detailed and clear why we are implementing and comparing it with a random search, how the random search works, how exactly does the genetic algorithm work, what is elitism, tournament and roulette wheel?}'': petición de revisión integral de los métodos antes de continuar.
-  \item ``\emph{My mate did the phase 3, pull all the changes and review what he did, tell if he did something wrong}'': revisión de código ajeno que detectó omisiones de mensajes en tests, duplicación de código y decisiones estadísticas a matizar.
+  \item ``\emph{Prepárame un plan para entender el proyecto. No es necesario entrar en explicaciones de código, sino más bien entender los conceptos teóricos. [\dots] No asumas conocimiento previo por mi parte.}'': petición hecha a Claude para obtener una primera aproximación al enunciado. Dio lugar a un plan de estudio de 30 minutos en tres bloques, con cada concepto explicado primero con una analogía y después con su término técnico.
+  \item ``\emph{Explícame algo más en detalle este método. [\dots] eso del reinforce no es ni algoritmos genéticos ni modelar las ecuaciones no? Qué es?}'': petición que obligó a situar REINFORCE como una tercera vía, distinta del control clásico y de los algoritmos genéticos: aprendizaje por refuerzo con un gradiente estimado a partir de las partidas jugadas.
+  \item ``\emph{[\dots] puedes hacerme un resumen de todos los métodos que hemos usado? Porque tengo un pequeño cacao mental y no estoy seguro de si algún método es en realidad un submétodo de otro.}'': petición que produjo un mapa de los métodos, separando los principales, las líneas base, las piezas internas del algoritmo genético (selección, cruce, mutación y elitismo) y las técnicas de apoyo como la paralelización.
   \item Petición de presentar \emph{opciones y esperar decisión} ante alternativas de diseño (formato de la memoria, tasa de aprendizaje, alcance de la comparación de operadores).
 \end{itemize}
 
