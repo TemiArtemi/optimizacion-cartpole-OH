@@ -5,6 +5,8 @@
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \usepackage[numbers]{natbib}
 \usepackage{geometry}
 \usepackage[hidelinks]{hyperref}
@@ -12,6 +14,14 @@
 \graphicspath{{results/figures/}{../results/figures/}}
 
 \geometry{margin=2.5cm}
+
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicfor}{\textbf{para}}
+\renewcommand{\algorithmicwhile}{\textbf{mientras}}
+\renewcommand{\algorithmicdo}{\textbf{hacer}}
+\renewcommand{\algorithmicend}{\textbf{fin}}
+\renewcommand{\algorithmicreturn}{\textbf{devolver}}
 
 \title{Optimización de redes neuronales con algoritmos genéticos (neuroevolución)}
 \author{Tomás Santana Suárez \and Carlos Montesdeoca Vega \and Aythami Lorenzo Padilla}

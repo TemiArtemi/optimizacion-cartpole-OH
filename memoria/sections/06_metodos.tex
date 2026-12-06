@@ -3,19 +3,33 @@
 
 \subsection{Algoritmo genético general}
 
-Ambas vertientes comparten un único motor evolutivo, implementado desde cero y desacoplado del dominio: recibe una función de \emph{fitness}, un inicializador y los operadores genéticos como parámetros. Su esqueleto es el clásico ciclo de generaciones con evaluación por presupuesto:
+Ambas vertientes comparten un único motor evolutivo, implementado desde cero y desacoplado del dominio: recibe una función de \emph{fitness}, un inicializador y los operadores genéticos como parámetros. Su esqueleto es el clásico ciclo de generaciones con evaluación por presupuesto (algoritmo~\ref{alg:ga}), con probabilidad de cruce $p_c = 0{,}9$ y $e = 2$ élites en todos los experimentos.
 
-\begin{enumerate}
-  \item \textbf{Inicializar}: muestrear $P$ candidatos aleatorios.
-  \item \textbf{Evaluar}: puntuar toda la población (aquí radica el cuello de botella computacional).
-  \item \textbf{Registrar}: mejor, media y desviación de la generación, y evaluaciones acumuladas.
-  \item \textbf{Elitismo}: copiar intactos los $e$ mejores a la siguiente generación.
-  \item \textbf{Seleccionar}: elegir progenitores con torneo ($k=3$) o ruleta.
-  \item \textbf{Recombinar y mutar}: generar los $P-e$ hijos restantes.
-  \item Repetir hasta agotar el presupuesto $N$ de evaluaciones (enteras: $N/P$ generaciones).
-\end{enumerate}
+\begin{algorithm}[!htbp]
+  \caption{Algoritmo genético con presupuesto de $N$ evaluaciones.}
+  \label{alg:ga}
+  \begin{algorithmic}[1]
+    \Require fitness $F$, inicializador, selección, cruce, mutación, $P$, $N$, $p_c$, $e$
+    \State $X \gets$ $P$ candidatos aleatorios; \ $x^\ast \gets \varnothing$, \ $F^\ast \gets -\infty$
+    \For{$g = 1, \dots, \lfloor N/P \rfloor$}
+      \State Evaluar $F(x)$ para todo $x \in X$ \Comment{en paralelo}
+      \State Si el mejor de $X$ supera a $F^\ast$, actualizar $x^\ast$ y $F^\ast$
+      \State $X' \gets$ los $e$ mejores de $X$, copiados intactos \Comment{elitismo}
+      \While{$|X'| < P$}
+        \State $a, b \gets$ dos progenitores elegidos por selección
+        \State Con probabilidad $p_c$: $(h_1, h_2) \gets \text{cruce}(a, b)$; si no, $(h_1, h_2) \gets (a, b)$
+        \State Añadir $\text{mutación}(h_1)$ y $\text{mutación}(h_2)$ a $X'$ sin superar $P$
+      \EndWhile
+      \State $X \gets X'$
+    \EndFor
+    \State \Return $x^\ast, F^\ast$ y el historial de cada generación
+  \end{algorithmic}
+\end{algorithm}
 
-El mejor-so-far nunca decrece gracias al elitismo, y el presupuesto \emph{exacto} de evaluaciones garantiza comparaciones justas frente a las líneas base.
+El mejor encontrado $x^\ast$ se guarda aparte, de modo que la curva del mejor hasta la fecha nunca decrece; las élites se reevalúan en la generación siguiente, lo que en CartPole equivale a volver a medirlas con condiciones iniciales nuevas. El presupuesto \emph{exacto} de evaluaciones garantiza comparaciones justas frente a las líneas base.
+
+\paragraph{Complejidad.}
+Sea $C_F$ el coste de una evaluación del fitness y $n$ la longitud del cromosoma. Cada generación cuesta $\mathcal{O}(P\,C_F)$ en evaluación, $\mathcal{O}(P \log P)$ en ordenar la población y $\mathcal{O}(P\,n)$ en selección (torneo $\mathcal{O}(k)$ por progenitor, ruleta $\mathcal{O}(P)$ por generación), cruce y mutación; el total es $\mathcal{O}\big(N\,(C_F + n) + (N/P)\,P\log P\big)$. En CartPole, $C_F = \mathcal{O}(K\,T_{\max}\,n)$ (hasta $K T_{\max} = 1500$ pasos de una red de $n = 386$ pesos), y en Letter $C_F = \mathcal{O}(E\,|D_{\text{train}}|\,W)$, con $W$ los pesos de la red entrenada. En ambos casos $C_F$ domina en varios órdenes de magnitud al resto de operaciones: el coste del AG es, en la práctica, el de sus $N$ evaluaciones, igual que el de la búsqueda aleatoria, y por eso la paralelización se aplica a la evaluación.
 
 \subsection{Selección}
 
@@ -63,12 +77,12 @@ Mismo presupuesto de evaluaciones y mismo inicializador que el AG, sin selecció
 
 \subsection{Línea base de gradiente: REINFORCE}
 
-Entrenamos una política estocástica con la red NumPy de la Fase 1, con $\pi_w(a \mid s) = \text{softmax}(f_w(s))$, muestreando acciones. Tras cada episodio se actualiza en sentido ascenso de gradiente con la regla
+Entrenamos una política estocástica con la red NumPy de la Fase 1, con $\pi_w(a \mid s) = \text{softmax}(f_w(s))$, muestreando acciones. Tras cada lote de $B$ episodios se actualiza en sentido ascenso de gradiente con la regla
 \begin{equation}
-  w \leftarrow w + \frac{\nu}{B} \sum_{e=1}^{B} \sum_{t} \big( G_t^{(e)} - \bar{b}^{(e)} \big)\, \nabla_w \log \pi_w\!\left( a_t^{(e)} \mid s_t^{(e)} \right),
+  w \leftarrow w + \frac{\nu}{B} \sum_{e=1}^{B} \sum_{t} \big( G_t^{(e)} - \bar{b} \big)\, \nabla_w \log \pi_w\!\left( a_t^{(e)} \mid s_t^{(e)} \right),
 \end{equation}
-donde $G_t$ es el retorno desde el paso $t$ (recompensa unitaria, sin descuento), $\bar{b}$ la media de retornos del lote de $B = 10$ episodios (línea base que reduce la varianza sin sesgar el estimador) y $\nu = 0{,}001$ la tasa de aprendizaje. La identidad $\nabla_z \log \pi(a \mid s) = \mathbb{1}[a] - \text{softmax}(z)$ en las salidas permite propagar el error hacia atrás a mano (la verificamos por diferencias finitas en los tests). Con $\nu = 0{,}01$ la política \emph{colapsó} (media final $\approx 9{,}4$ pasos): la suma de gradientes a lo largo de hasta 500 pasos amplifica cada actualización y destruye la estructura aprendida; la tasa 10 veces menor converge de forma estable. Este contraste (el AG nunca usa gradientes; REINFORCE se construye solo con ellos) es el eje de la comparación.
+donde $G_t$ es el retorno desde el paso $t$ (recompensa unitaria, sin descuento), $\bar{b}$ la media de los retornos totales del lote de $B = 10$ episodios (línea base que reduce la varianza sin sesgar el estimador) y $\nu = 0{,}001$ la tasa de aprendizaje. La identidad $\nabla_z \log \pi(a \mid s) = \mathbb{1}[a] - \text{softmax}(z)$ en las salidas permite propagar el error hacia atrás a mano (la verificamos por diferencias finitas en los tests). Con $\nu = 0{,}01$ la política \emph{colapsó} (media final $\approx 9{,}4$ pasos): la suma de gradientes a lo largo de hasta 500 pasos amplifica cada actualización y destruye la estructura aprendida; la tasa 10 veces menor converge de forma estable. Este contraste (el AG nunca usa gradientes; REINFORCE se construye solo con ellos) es el eje de la comparación.
 
 \subsection{Paralelización}
 
-La evaluación de una población se reparte entre procesos con \texttt{ProcessPoolExecutor}: cada tarea lleva su cromosoma y una semilla de evaluación \emph{preasignada} (dibujada antes del despacho), de modo que el resultado no depende del orden de programación de los procesos. Los trabajadores cargan el dataset una sola vez (inicializador del pool), se descartan tareas de más de un gen (\texttt{chunksize=1}) para equilibrar la carga cuando los tiempos de episodio varían $\times 50$, y se realiza una ejecución de calentamiento sin cronometrar para no medir el arranque de procesos. La ganancia se mide como $S(p) = t_{\text{secuencial}} / t_p$ frente a la línea ideal $S(p) = p$ (ver sección~\ref{sec:experimentacion}).
+La evaluación de una población se reparte entre procesos con \texttt{ProcessPoolExecutor}: cada tarea lleva su cromosoma y una semilla de evaluación \emph{preasignada} (dibujada antes del despacho), de modo que el resultado no depende del orden de programación de los procesos. Los trabajadores cargan el dataset una sola vez (inicializador del pool), cada tarea contiene un único cromosoma (\texttt{chunksize=1}) para equilibrar la carga cuando los tiempos de episodio varían $\times 50$, y se realiza una ejecución de calentamiento sin cronometrar para no medir el arranque de procesos. La ganancia se mide como $S(p) = t_{\text{secuencial}} / t_p$ frente a la línea ideal $S(p) = p$ (ver sección~\ref{sec:experimentacion}).
