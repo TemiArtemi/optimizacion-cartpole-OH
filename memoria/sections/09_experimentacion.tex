@@ -3,7 +3,7 @@
 
 \subsection{Diseño experimental común}
 
-Todos los experimentos comparten un protocolo de rigor: (i) \emph{igualdad de presupuesto} entre métodos comparados; (ii) múltiples semillas de ejecución (5 en todos los casos) con media, desviación típica muestral (división por $n-1$) y curvas de convergencia con banda de una desviación; (iii) fitness robusto en CartPole: cada evaluación usa condiciones iniciales nuevas, sorteadas con semillas preasignadas; (iv) separación estricta entrenamiento/validación/test en la vertiente UCI. Las figuras se regeneran íntegramente con los scripts de \texttt{experiments/} (el algoritmo genético y la búsqueda aleatoria reproducen cifras idénticas entre las máquinas probadas; REINFORCE y el entrenamiento con PyTorch pueden variar entre CPUs distintas, ver sección~\ref{sec:discusion}).
+Todos los experimentos comparten un protocolo de rigor: (i) \emph{igualdad de presupuesto} entre métodos comparados; (ii) múltiples semillas de ejecución (5 en todos los casos) con media, desviación típica muestral (división por $n-1$) y curvas de convergencia con banda de una desviación; (iii) fitness robusto en CartPole: cada evaluación usa condiciones iniciales nuevas, sorteadas con semillas preasignadas; (iv) separación estricta entrenamiento/validación/test en la vertiente UCI; (v) contrastes por pares sobre semillas compartidas (sección~\ref{sec:tests}). Las figuras se regeneran íntegramente con los scripts de \texttt{experiments/} (el algoritmo genético y la búsqueda aleatoria reproducen cifras idénticas entre las máquinas probadas; REINFORCE y el entrenamiento con PyTorch pueden variar entre CPUs distintas, ver sección~\ref{sec:discusion}).
 
 \subsection{Coste computacional: speedup de la evaluación paralela}
 
@@ -89,7 +89,7 @@ Cuatro configuraciones (selección $\times$ cruce) con 5 semillas y 3000 evaluac
   \label{fig:operadores}
 \end{figure}
 
-Todas las configuraciones saturan la tarea, así que la discriminación está en la \emph{eficiencia}: la ruleta alcanza el óptimo antes que el torneo en \emph{todas} las semillas (4 victorias y 1 empate por parejas), seguida de BLX-$\alpha$, que confirma la ventaja teórica de muestrear en torno a los progenitores para pesos reales; el cruce uniforme, que destroza bloques de genes coadaptados, es el más lento y el más variable. La ausencia de estancamiento de la ruleta se explica porque el fitness es ruidoso (nadie puede monopolizar la selección) y el elitismo protege al mejor sin depender de la selección.
+Todas las configuraciones saturan la tarea, así que la discriminación está en la \emph{eficiencia}: la ruleta no alcanza el óptimo después del torneo en \emph{ninguna} semilla (4 victorias y 1 empate por parejas), seguida de BLX-$\alpha$, que confirma la ventaja teórica de muestrear en torno a los progenitores para pesos reales; el cruce uniforme, que destroza bloques de genes coadaptados, es el más lento y el más variable. La ausencia de estancamiento de la ruleta se explica porque el fitness es ruidoso (nadie puede monopolizar la selección) y el elitismo protege al mejor sin depender de la selección.
 
 \subsection{Comparación a igual presupuesto de episodios: AG, aleatoria y REINFORCE}
 
@@ -134,7 +134,7 @@ Presupuesto de 240 evaluaciones por semilla (población 20, 20 épocas de entren
     \midrule
     Algoritmo genético & \textbf{0,9619 $\pm$ 0,0044} & \textbf{0,9612 $\pm$ 0,0098} & 637,9 s \\
     Búsqueda aleatoria & 0,9501 $\pm$ 0,0079 & 0,9540 $\pm$ 0,0096 & 561,7 s \\
-    Configuración por defecto (1 ejec.) & 0,8733 $\pm$ 0,0021 & 0,8856 $\pm$ 0,0036 & --- \\
+    Por defecto (1 entrenamiento) & 0,8733 $\pm$ 0,0021 & 0,8856 $\pm$ 0,0036 & --- \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -146,4 +146,29 @@ Presupuesto de 240 evaluaciones por semilla (población 20, 20 épocas de entren
   \label{fig:letter}
 \end{figure}
 
-El AG supera a la búsqueda aleatoria en validación en \emph{todas} las semillas (5/5 por parejas) y ambos superan ampliamente a la configuración por defecto (8--9 puntos porcentuales). En test la ventaja del AG se reduce a 0,7--1,2 puntos con desviaciones de $\approx$1 punto: la comparación honesta es la de test (ver discusión). La re-ejecución íntegra en otra máquina reprodujo las conclusiones con diferencias de cuarto decimal, atribuibles a la no-exactitud de las rutinas BLAS de PyTorch entre hardware distinto (la versión canónica de la figuras~\ref{fig:letter} y su log es la del repositorio).
+El AG supera a la búsqueda aleatoria en validación en \emph{todas} las semillas (5/5 por parejas) y ambos superan ampliamente a la configuración por defecto (8--9 puntos porcentuales). En test la ventaja media del AG se reduce a 0,72 puntos (frente a 1,18 en validación), con desviaciones de $\approx$1 punto, y el AG gana en 4 semillas y empata en la quinta: la comparación honesta es la de test (ver discusión). La re-ejecución íntegra en otra máquina reprodujo las conclusiones con diferencias de cuarto decimal, atribuibles a la no-exactitud de las rutinas BLAS de PyTorch entre hardware distinto (la versión canónica de la figura~\ref{fig:letter} y su log es la del repositorio).
+
+\subsection{Contrastes estadísticos por pares}
+\label{sec:tests}
+
+Como todos los métodos comparten semillas, cada comparación se contrasta por pares con la prueba de rangos con signo de Wilcoxon (unilateral, descartando empates), calculada con SciPy sobre los valores por semilla de los logs por el script \texttt{experiments/paired\_tests.py} (tabla~\ref{tab:tests}). La prueba de los signos da exactamente los mismos valores $p$, porque en todas las comparaciones un método gana en todas las semillas no empatadas.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption{Contrastes por pares sobre las 5 semillas (Wilcoxon unilateral).}
+  \label{tab:tests}
+  \begin{tabular}{lcc}
+    \toprule
+    Comparación & Victorias / empates & $p$ \\
+    \midrule
+    CartPole: AG frente a aleatoria (evaluaciones hasta el óptimo) & 4 / 1 & 0,0625 \\
+    CartPole: ruleta frente a torneo (evaluaciones hasta el óptimo) & 4 / 1 & 0,0625 \\
+    Letter: AG frente a aleatoria (validación) & 5 / 0 & 0,0312 \\
+    Letter: AG frente a aleatoria (test) & 4 / 1 & 0,0625 \\
+    Letter: aleatoria frente a configuración por defecto (test) & 5 / 0 & 0,0312 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Con 5 semillas el menor valor $p$ alcanzable es $1/2^5 = 0{,}031$, y basta un empate para que suba a $1/2^4 = 0{,}0625$. Solo las comparaciones sin empates son significativas al 5\,\%: la ventaja del AG en validación en Letter y la de cualquier búsqueda frente a la configuración por defecto. El resto son tendencias consistentes (ningún método pierde en ninguna semilla) pero no demostradas a ese nivel; aumentar el número de semillas es la forma directa de dar potencia a estos contrastes.
