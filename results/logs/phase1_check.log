@@ -1,0 +1,9 @@
+architecture=(4, 16, 16, 2)
+population_size=50
+max_evaluations=3000
+run_seeds=[0, 1, 2, 3, 4]
+seed=0.genetic_target=300.random_target=650
+seed=1.genetic_target=450.random_target=1000
+seed=2.genetic_target=850.random_target=1150
+seed=3.genetic_target=50.random_target=50
+seed=4.genetic_target=700.random_target=2050

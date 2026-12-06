@@ -24,6 +24,7 @@ TARGET_FITNESS = 500.0
 SEED_OFFSET = 10_000
 RUN_SEEDS = (0, 1, 2, 3, 4)
 FIGURE_PATH = Path(__file__).resolve().parents[1] / "results" / "figures" / "phase1_ga_vs_random.png"
+LOG_PATH = Path(__file__).resolve().parents[1] / "results" / "logs" / "phase1_check.log"
 
 
 def init_chromosome(rng: np.random.Generator) -> np.ndarray:
@@ -117,6 +118,17 @@ def main() -> None:
     )
     print(f"genetic evaluations to reach {TARGET_FITNESS:.0f}: {genetic_targets}")
     print(f"random evaluations to reach {TARGET_FITNESS:.0f}: {random_targets}")
+    log_lines = [
+        f"architecture={EXPERIMENT_ARCHITECTURE}",
+        f"population_size={POPULATION_SIZE}",
+        f"max_evaluations={MAX_EVALUATIONS}",
+        f"run_seeds={list(RUN_SEEDS)}",
+    ]
+    for seed, genetic_target, random_target in zip(RUN_SEEDS, genetic_targets, random_targets):
+        log_lines.append(f"seed={seed}.genetic_target={genetic_target}.random_target={random_target}")
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LOG_PATH.write_text("\n".join(log_lines) + "\n")
+    print(f"log saved to {LOG_PATH}")
     plot_convergence(
         curves={
             "Algoritmo genético (torneo k=3)": np.stack([result.best_curve for result in genetic_results]),

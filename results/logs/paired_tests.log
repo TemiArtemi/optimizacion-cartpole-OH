@@ -1,0 +1,5 @@
+cartpole genetic vs random (evaluations to target): wins=4 ties=1 seeds=5 p=0.0625
+cartpole roulette vs tournament (evaluations to target): wins=4 ties=1 seeds=5 p=0.0625
+letter genetic vs random (validation): wins=5 ties=0 seeds=5 p=0.0312
+letter genetic vs random (test): wins=4 ties=1 seeds=5 p=0.0625
+letter random vs default (test): wins=5 ties=0 seeds=5 p=0.0312
