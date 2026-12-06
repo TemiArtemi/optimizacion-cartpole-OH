@@ -11,7 +11,7 @@
 
 ## Descripción
 
-20 000 instancias de imágenes de las 26 letras mayúsculas del alfabeto (A–Z), representadas por 16 atributos numéricos enteros (momentos estadísticos y conteos de bordes, escalados al rango 0–15). Es una tarea de clasificación **multiclase** con 26 clases balanceadas (~750 muestras por clase) y **sin valores missing**.
+20 000 instancias de imágenes de las 26 letras mayúsculas del alfabeto (A–Z), representadas por 16 atributos numéricos enteros (momentos estadísticos y conteos de bordes, escalados al rango 0–15). Es una tarea de clasificación **multiclase** con 26 clases balanceadas (~769 muestras por clase de media) y **sin valores missing**.
 
 ## Preprocesado
 

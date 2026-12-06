@@ -54,8 +54,9 @@ python -m data.prepare_letter
 │   ├── evaluation/          fitness de configuraciones UCI (entrenamiento en paralelo)
 │   ├── uci/                 carga y preprocesado del dataset
 │   └── utils/               métricas, gráficas y utilidades de semillas
-├── tests/                   seis baterías de comprobación
+├── tests/                   siete baterías de comprobación (seis del núcleo y una de la interfaz)
 ├── experiments/             scripts de experimentos reproducibles
+├── app/                     interfaz de demostración con Streamlit
 ├── PLAN.md                  estado del proyecto y plan vivo
 ├── AGENTS.md                guía de operación y reglas de desarrollo
 └── enunciado.md             enunciado de la asignatura
@@ -85,8 +86,9 @@ Los tests de Fase 3 que dependen del dataset omiten con un mensaje explícito si
 | `python -m experiments.operator_comparison` | torneo vs ruleta y cruces (4 configuraciones × 5 semillas) | ~10 min |
 | `python -m experiments.reinforce_comparison` | AG vs aleatoria vs REINFORCE a igual presupuesto de episodios | ~8 min |
 | `python -m experiments.phase3_check` | AG vs aleatoria vs configuración por defecto en Letter Recognition (5 semillas) | ~1 h 45 min |
+| `python -m experiments.paired_tests` | contrastes de Wilcoxon por pares a partir de los logs anteriores | ~1 s |
 
-Cada experimento guarda su figura en `results/figures/` y sus datos en bruto en `results/logs/`. La reproducibilidad por semillas es estricta **en la misma máquina**: el algoritmo genético y la búsqueda aleatoria en NumPy (Fases 1 y 2) reproducen cifras idénticas entre las máquinas probadas, mientras que REINFORCE y el entrenamiento con PyTorch de la Fase 3 pueden variar entre CPUs distintas (los productos matriciales usan rutinas BLAS dependientes del hardware): REINFORCE pasó de 3/5 a 4/5 semillas resueltas al regenerarlo en otro entorno, y PyTorch varía en el cuarto decimal, sin alterar las conclusiones. Las duraciones registradas en los logs son tiempos de pared dependientes de la máquina (`parallel_speedup` es, por naturaleza, un experimento de tiempos).
+Cada experimento guarda su figura en `results/figures/` y sus datos en bruto en `results/logs/` (`paired_tests` solo lee los logs de `phase1_check`, `operator_comparison` y `phase3_check` y escribe `paired_tests.log`). La reproducibilidad por semillas es estricta **en la misma máquina**: el algoritmo genético y la búsqueda aleatoria en NumPy (Fases 1 y 2) reproducen cifras idénticas entre las máquinas probadas, mientras que REINFORCE y el entrenamiento con PyTorch de la Fase 3 pueden variar entre CPUs distintas (los productos matriciales usan rutinas BLAS dependientes del hardware): REINFORCE pasó de 3/5 a 4/5 semillas resueltas al regenerarlo en otro entorno, y PyTorch varía en el cuarto decimal, sin alterar las conclusiones. Las duraciones registradas en los logs son tiempos de pared dependientes de la máquina (`parallel_speedup` es, por naturaleza, un experimento de tiempos).
 
 ## Interfaz de demostración (Streamlit)
 

@@ -21,6 +21,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 - [x] Fase 2 (2026-10-30): evaluación paralela con *speedup* medido, utilidades de métricas y figuras, comparación de operadores y baseline REINFORCE con comparación de tres métodos bajo igual presupuesto de episodios.
 - [x] Fase 3 (2026-11-02): dataset UCI *Letter Recognition* documentado, red PyTorch, cromosoma mixto de hiperparámetros, evaluación paralela y experimento de comparación (AG, búsqueda aleatoria y configuración por defecto) verificado con `python -m experiments.phase3_check`.
 - [x] Ampliación (2026-11-15): interfaz web Streamlit de demostración (`app/`: CartPole con entrenamiento en vivo y animación; Letter con configurador y búsqueda), con pruebas propias (`python3 -m tests.app_smoke_test`).
+- [x] Revisión completa (2026-12-06): código, tests, cifras y enunciado; añadidos pseudocódigo, complejidad y contrastes de Wilcoxon (`experiments.paired_tests`) a la memoria.
 
 ### Decisiones de diseño (provisionales, confirmar con el equipo)
 
@@ -30,7 +31,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 
 ### Tarea inmediata
 
-- **Fase 4:** revisión conjunta de la memoria (`memoria/sections/`, especialmente la sección de uso de IA, `13_uso_ia.tex`) y de la interfaz (`app/`); pulido final y decisión sobre la presentación opcional.
+- **Fase 4:** lectura final del equipo de la memoria (especialmente `13_uso_ia.tex`) y preparación de la presentación opcional en clase.
 
 ---
 
