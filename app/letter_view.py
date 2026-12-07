@@ -1,12 +1,17 @@
 import functools
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.evaluation.uci_fitness import UciBatchEvaluator, evaluate_config
+from src.evaluation.uci_fitness import (
+    UciBatchEvaluator,
+    evaluate_config,
+    evaluate_config_with_test,
+)
 from src.genetic.engine import GenerationStats, run_genetic_algorithm
 from src.genetic.hyperparams_chromosome import (
     ACTIVATION_GENE,
@@ -38,6 +43,14 @@ METHODS = (METHOD_GENETIC, METHOD_RANDOM)
 WIDTH_OPTIONS = (16, 32, 64, 128, 256)
 LEARNING_RATE_OPTIONS = (1e-4, 1e-3, 1e-2, 1e-1)
 WEIGHT_DECAY_OPTIONS = (1e-6, 1e-5, 1e-4, 1e-3, 1e-2)
+TEST_SEED_OFFSET = 20_000
+DEFAULT_LAYER_COUNT = len(DEFAULT_CONFIG.hidden_sizes)
+DEFAULT_WIDTH = DEFAULT_CONFIG.hidden_sizes[0]
+DEFAULT_ACTIVATION_INDEX = ACTIVATIONS.index(DEFAULT_CONFIG.activation)
+DEFAULT_LEARNING_RATE = DEFAULT_CONFIG.learning_rate
+DEFAULT_WEIGHT_DECAY = DEFAULT_CONFIG.weight_decay
+DEFAULT_DROPOUT = DEFAULT_CONFIG.dropout
+DEFAULT_BATCH_SIZE = DEFAULT_CONFIG.batch_size
 
 
 @st.cache_resource
@@ -46,11 +59,22 @@ def load_dataset_cached(data_directory: str) -> LetterDataset:
     return load_letter_dataset(Path(data_directory))
 
 
-@st.cache_data
-def evaluate_default_config(epochs: int, data_directory: str) -> float:
-    """Returns the validation accuracy of the default configuration for a given epoch budget."""
+def compute_default_reference(epochs: int, data_directory: str) -> float:
+    """Trains the default configuration and returns its validation accuracy."""
     dataset = load_letter_dataset(Path(data_directory))
     return evaluate_config(DEFAULT_CONFIG, dataset, epochs=epochs, seed=DEFAULT_SEED)
+
+
+@st.cache_resource
+def reference_pool() -> ThreadPoolExecutor:
+    """Returns the shared background pool that trains reference configurations."""
+    return ThreadPoolExecutor(max_workers=1)
+
+
+@st.cache_resource
+def default_reference_future(epochs: int, data_directory: str) -> Future[float]:
+    """Starts the default reference training once in the background and returns its future."""
+    return reference_pool().submit(compute_default_reference, epochs, data_directory)
 
 
 def build_chromosome(
@@ -99,42 +123,95 @@ def append_history(origin: str, config: MLPConfig, accuracy: float) -> None:
     history.insert(0, {"Origen": origin, "Exactitud validación": round(accuracy, 4), **config_summary(config)})
 
 
+def manual_result_matches(manual_result: dict[str, object] | None, chromosome: np.ndarray) -> bool:
+    """Reports whether a stored manual training result still describes the given chromosome."""
+    if manual_result is None:
+        return False
+    return bool(np.array_equal(manual_result["chromosome"], chromosome))
+
+
+def show_manual_result(chromosome: np.ndarray, default_accuracy: float) -> None:
+    """Shows the last manual training result while it still matches the selected configuration."""
+    manual_result = st.session_state.get("letter_manual_result")
+    if not manual_result_matches(manual_result, chromosome):
+        if manual_result is not None:
+            st.caption(
+                "Has cambiado la configuración desde el último entrenamiento, así que esos números "
+                "ya no describen lo que ves en la tabla. Vuelve a pulsar «Entrenar configuración»."
+            )
+        return
+    metric_validation, metric_test = st.columns(2)
+    metric_validation.metric(
+        "Exactitud en validación",
+        f"{manual_result['accuracy']:.4f}",
+        delta=f"{manual_result['accuracy'] - default_accuracy:+.4f} vs. por defecto",
+    )
+    metric_test.metric("Exactitud en test", f"{manual_result['test_accuracy']:.4f}")
+    st.caption(
+        "El test se toca una sola vez y al final: la red se reentrena con train+validación y se "
+        "evalúa en test, el mismo protocolo que reporta la memoria."
+    )
+
+
+@st.fragment(run_every=2.0)
+def render_default_reference(epochs: int, data_directory: str, chromosome: np.ndarray) -> None:
+    """Shows the default reference and the manual result, refreshing while the reference trains."""
+    future = default_reference_future(epochs, data_directory)
+    if not future.done():
+        st.caption("⏳ Calculando la referencia por defecto en segundo plano (se entrena una sola vez)…")
+        return
+    default_accuracy = float(future.result())
+    default_description = (
+        f"red {'-'.join(str(size) for size in DEFAULT_CONFIG.hidden_sizes)}, "
+        f"{DEFAULT_CONFIG.activation}, lr {DEFAULT_CONFIG.learning_rate:.0e}"
+    ).replace("e-0", "e-")
+    reference_note = " (la memoria reporta 0,8733 de media con 20 épocas)" if epochs == 20 else ""
+    st.caption(
+        f"Referencia por defecto ({default_description}): {default_accuracy:.4f} en validación"
+        f"{reference_note}"
+    )
+    show_manual_result(chromosome, default_accuracy)
+
+
 def render_manual_configurator(dataset: LetterDataset, epochs: int) -> None:
     """Renders the interactive chromosome builder and trains the chosen configuration."""
     st.markdown(
         "Compón un cromosoma de 10 genes como lo haría el algoritmo genético "
-        "y míralo entrenar con descenso por gradiente (el mismo circuito `decode` del proyecto)."
+        "y míralo entrenar con descenso por gradiente (el mismo circuito `decode` del proyecto). "
+        "Los controles arrancan en la configuración por defecto del proyecto."
     )
     selection_column, summary_column = st.columns(2, gap="large")
     with selection_column:
-        layer_count = st.slider("Número de capas ocultas", 1, 4, 2)
+        layer_count = st.slider("Número de capas ocultas", 1, 4, DEFAULT_LAYER_COUNT)
         widths: list[int] = []
         for layer_index in range(layer_count):
             widths.append(
                 st.select_slider(
                     f"Ancho de la capa {layer_index + 1}",
                     options=list(WIDTH_OPTIONS),
-                    value=WIDTH_OPTIONS[3],
+                    value=DEFAULT_WIDTH,
                 )
             )
-        activation_name = st.selectbox("Función de activación", ACTIVATIONS, index=1)
+        activation_name = st.selectbox(
+            "Función de activación", ACTIVATIONS, index=DEFAULT_ACTIVATION_INDEX
+        )
         learning_rate = st.select_slider(
             "Tasa de aprendizaje",
             options=list(LEARNING_RATE_OPTIONS),
-            value=1e-3,
+            value=DEFAULT_LEARNING_RATE,
             format_func=lambda value: f"{value:.0e}",
         )
         weight_decay = st.select_slider(
             "Weight decay",
             options=list(WEIGHT_DECAY_OPTIONS),
-            value=1e-4,
+            value=DEFAULT_WEIGHT_DECAY,
             format_func=lambda value: f"{value:.0e}",
         )
-        dropout = st.slider("Dropout", 0.0, 0.5, 0.2, 0.05)
+        dropout = st.slider("Dropout", 0.0, 0.5, DEFAULT_DROPOUT, 0.05)
         batch_size = st.select_slider(
             "Tamaño de lote",
             options=list(WIDTH_OPTIONS),
-            value=64,
+            value=DEFAULT_BATCH_SIZE,
         )
         train_seed = st.number_input("Semilla de entrenamiento", 0, 99999, 1, key="letter_manual_seed")
         width_exponents = tuple(
@@ -153,23 +230,23 @@ def render_manual_configurator(dataset: LetterDataset, epochs: int) -> None:
         if st.button("Entrenar configuración", type="primary"):
             with st.spinner(f"Entrenando {epochs} épocas…"):
                 accuracy = evaluate_config(config, dataset, epochs=epochs, seed=int(train_seed))
+                test_accuracy = evaluate_config_with_test(
+                    config,
+                    dataset,
+                    epochs=epochs,
+                    seed=int(train_seed) + TEST_SEED_OFFSET,
+                )
             append_history("Manual", config, accuracy)
             st.session_state["letter_manual_result"] = {
                 "config": config_summary(config),
                 "accuracy": accuracy,
+                "test_accuracy": test_accuracy,
+                "chromosome": chromosome,
             }
     with summary_column:
         st.subheader("Configuración seleccionada")
         st.dataframe(pd.DataFrame([config_summary(decode(chromosome))]), hide_index=True, width="stretch")
-        default_accuracy = evaluate_default_config(epochs, str(DATA_DIRECTORY))
-        st.caption(f"Referencia por defecto (64-62... red 64-64, ReLU, lr 1e-3): {default_accuracy:.4f} en validación")
-        manual_result = st.session_state.get("letter_manual_result")
-        if manual_result is not None:
-            st.metric(
-                "Exactitud en validación",
-                f"{manual_result['accuracy']:.4f}",
-                delta=f"{manual_result['accuracy'] - default_accuracy:+.4f} vs. por defecto",
-            )
+        render_default_reference(epochs, str(DATA_DIRECTORY), chromosome)
 
 
 def render_search_results(stored: dict[str, object]) -> None:
@@ -177,10 +254,11 @@ def render_search_results(stored: dict[str, object]) -> None:
     best_curve = np.asarray(stored["best_curve"], dtype=np.float64)
     evaluations = np.asarray(stored["evaluations"], dtype=np.int64)
     st.subheader("Resultado de la búsqueda")
-    metric_a, metric_b, metric_c = st.columns(3)
-    metric_a.metric("Mejor exactitud", f"{best_curve[-1]:.4f}")
-    metric_b.metric("Evaluaciones", int(evaluations[-1]))
-    metric_c.metric("Épocas por evaluación", int(stored["epochs"]))
+    metric_a, metric_b, metric_c, metric_d = st.columns(4)
+    metric_a.metric("Mejor exactitud (validación)", f"{best_curve[-1]:.4f}")
+    metric_b.metric("Exactitud en test", f"{stored['test_accuracy']:.4f}")
+    metric_c.metric("Evaluaciones", int(evaluations[-1]))
+    metric_d.metric("Épocas por evaluación", int(stored["epochs"]))
     curve_frame = pd.DataFrame({"Mejor hasta la fecha": best_curve}, index=evaluations)
     st.line_chart(
         curve_frame,
@@ -189,18 +267,20 @@ def render_search_results(stored: dict[str, object]) -> None:
         y_label="Mejor exactitud en validación",
     )
     st.dataframe(pd.DataFrame([stored["summary"]]), hide_index=True, width="stretch")
+    st.caption(
+        "La búsqueda solo mira la validación: el test se evalúa una única vez sobre la mejor "
+        "configución, reentrenada con train+validación, para no contaminar la selección."
+    )
 
 
-def render_search(dataset: LetterDataset) -> None:
+def render_search(dataset: LetterDataset, epochs: int) -> None:
     """Renders the automatic search controls and runs the selected method."""
-    epochs = st.slider("Épocas de entrenamiento por evaluación", 5, 20, 10, 5, key="letter_epochs_slider")
-    st.session_state["letter_epochs"] = epochs
     method = st.selectbox("Método de búsqueda", METHODS, key="letter_search_method")
-    budget = st.slider("Presupuesto (evaluaciones)", 40, 240, 60, 20, key="letter_budget")
+    budget = st.slider("Presupuesto (evaluaciones)", 40, 240, 160, 20, key="letter_budget")
     run_seed = st.number_input("Semilla de ejecución", 0, 9999, 0, key="letter_search_seed")
     st.caption(
-        f"Cada evaluación entrena una red {epochs} épocas en CPU (~unos segundos). "
-        "El experimento oficial de la memoria usa 20 épocas y 240 evaluaciones con 5 semillas."
+        f"Cada evaluación entrena una red {epochs} épocas en CPU (~unos segundos) y el presupuesto "
+        "es el número de configuraciones probadas."
     )
     if st.button("Buscar", type="primary", width="stretch"):
         st.session_state["letter_run_seed"] = int(run_seed)
@@ -266,13 +346,21 @@ def render_search(dataset: LetterDataset) -> None:
                     )
                     seconds = time.perf_counter() - start
         decoded = decode(result.best_chromosome)
-        append_history(method, decoded, float(np.max(np.asarray(result.best_curve))))
+        best_validation = float(np.max(np.asarray(result.best_curve)))
+        test_accuracy = evaluate_config_with_test(
+            decoded,
+            dataset,
+            epochs=epochs,
+            seed=int(run_seed) + TEST_SEED_OFFSET,
+        )
+        append_history(method, decoded, best_validation)
         st.session_state["letter_search_result"] = {
             "best_curve": np.asarray(result.best_curve, dtype=np.float64),
             "evaluations": np.asarray(result.evaluations_curve, dtype=np.int64),
             "summary": config_summary(decoded),
             "epochs": epochs,
             "seconds": seconds,
+            "test_accuracy": test_accuracy,
         }
     stored = st.session_state.get("letter_search_result")
     if stored is not None:
@@ -302,11 +390,19 @@ def render_letter_tab() -> None:
     st.markdown(
         "La segunda vertiente del proyecto: el algoritmo genético **no toca los pesos** "
         "(los entrena el descenso por gradiente), solo elige la receta: arquitectura e hiperparámetros. "
-        "Cada prueba entrena una red en el dataset UCI Letter Recognition y mide su exactitud en validación."
+        "Cada prueba entrena una red en el dataset UCI Letter Recognition y mide su exactitud en "
+        "validación; la de test se calcula una sola vez, sobre la mejor configuración encontrada."
+    )
+    epochs = st.slider(
+        "Épocas de entrenamiento por evaluación", 5, 40, 20, 5, key="letter_epochs_slider"
+    )
+    st.caption(
+        "Las épocas son el mismo entrenamiento por evaluación para el configurador manual y para "
+        "la búsqueda. El experimento oficial de la memoria usa 20 épocas y 240 evaluaciones con 5 semillas."
     )
     manual_tab, search_tab = st.tabs(["⚙️ Configurador manual", "🔎 Búsqueda automática"])
     with manual_tab:
-        render_manual_configurator(dataset, 10)
+        render_manual_configurator(dataset, epochs)
     with search_tab:
-        render_search(dataset)
+        render_search(dataset, epochs)
     render_history()

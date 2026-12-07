@@ -7,16 +7,19 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from src.evaluation.uci_fitness import UciBatchEvaluator, evaluate_config
+from src.evaluation.uci_fitness import (
+    UciBatchEvaluator,
+    evaluate_config,
+    evaluate_config_with_test,
+)
 from src.genetic.engine import EvolutionResult, run_genetic_algorithm
 from src.genetic.hyperparams_chromosome import DEFAULT_CONFIG, decode, random_chromosome
 from src.genetic.mixed_operators import mixed_mutation
 from src.genetic.operators import uniform_crossover
 from src.genetic.random_search import run_random_search
 from src.genetic.selection import tournament_selection
-from src.networks.torch_mlp import MLPConfig, train_and_evaluate
+from src.networks.torch_mlp import MLPConfig
 from src.uci.dataset import LetterDataset, load_letter_dataset
-from src.uci.preparation import LETTER_CLASSES
 from src.utils.metrics import mean_std
 from src.utils.plotting import plot_convergence
 
@@ -46,18 +49,7 @@ def evaluate_on_test(
     seed: int,
 ) -> float:
     """Retrains the configuration on train plus validation and returns the test accuracy."""
-    train_features = np.concatenate([dataset.train.features, dataset.validation.features])
-    train_labels = np.concatenate([dataset.train.labels, dataset.validation.labels])
-    return train_and_evaluate(
-        config,
-        train_features,
-        train_labels,
-        dataset.test.features,
-        dataset.test.labels,
-        class_count=LETTER_CLASSES,
-        epochs=epochs,
-        seed=seed,
-    )
+    return evaluate_config_with_test(config, dataset, epochs, seed)
 
 
 def warm_up_evaluator(evaluator: UciBatchEvaluator, workers: int) -> None:

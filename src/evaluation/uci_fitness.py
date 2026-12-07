@@ -42,6 +42,27 @@ def evaluate_config(
     )
 
 
+def evaluate_config_with_test(
+    config: MLPConfig,
+    dataset: LetterDataset,
+    epochs: int,
+    seed: int,
+) -> float:
+    """Retrains the configuration on train plus validation and returns its test accuracy."""
+    train_features = np.concatenate([dataset.train.features, dataset.validation.features])
+    train_labels = np.concatenate([dataset.train.labels, dataset.validation.labels])
+    return train_and_evaluate(
+        config,
+        train_features,
+        train_labels,
+        dataset.test.features,
+        dataset.test.labels,
+        class_count=LETTER_CLASSES,
+        epochs=epochs,
+        seed=seed,
+    )
+
+
 def evaluate_chromosome(
     chromosome: NDArray[np.float64],
     dataset: LetterDataset,

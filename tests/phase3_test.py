@@ -11,6 +11,7 @@ from src.evaluation.uci_fitness import (
     UciBatchEvaluator,
     draw_evaluation_seeds,
     evaluate_chromosome,
+    evaluate_config_with_test,
     evaluate_task,
 )
 from src.genetic.hyperparams_chromosome import (
@@ -347,6 +348,28 @@ def test_evaluate_chromosome_is_bounded_and_deterministic() -> None:
     assert 0.0 <= first <= 1.0
 
 
+def test_evaluate_config_with_test_retrains_on_train_plus_validation() -> None:
+    """Checks that the test evaluation retrains on train plus validation and scores the test split."""
+    if not DATA_DIRECTORY.exists():
+        print("skipped: letter dataset missing, run python -m data.prepare_letter first")
+        return
+    dataset = load_letter_dataset(DATA_DIRECTORY)
+    config = make_test_config()
+    obtained = evaluate_config_with_test(config, dataset, epochs=1, seed=5)
+    expected = train_and_evaluate(
+        config,
+        np.concatenate([dataset.train.features, dataset.validation.features]),
+        np.concatenate([dataset.train.labels, dataset.validation.labels]),
+        dataset.test.features,
+        dataset.test.labels,
+        class_count=LETTER_CLASSES,
+        epochs=1,
+        seed=5,
+    )
+    assert obtained == expected
+    assert 0.0 <= obtained <= 1.0
+
+
 def test_batch_evaluator_preserves_row_order_with_preassigned_seeds() -> None:
     """Checks that the parallel evaluator matches a serial run that reuses the same seed sequence."""
     if not DATA_DIRECTORY.exists():
@@ -388,6 +411,7 @@ def main() -> None:
     test_uniform_crossover_children_stay_decodable()
     test_evaluate_task_requires_worker_initialization()
     test_evaluate_chromosome_is_bounded_and_deterministic()
+    test_evaluate_config_with_test_retrains_on_train_plus_validation()
     test_batch_evaluator_preserves_row_order_with_preassigned_seeds()
     print("All phase 3 tests passed.")
 
