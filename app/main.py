@@ -12,7 +12,7 @@ from app.letter_view import render_letter_tab
 
 
 def main() -> None:
-    """Renderiza la interfaz de demostración con sus dos pestañas."""
+    """Renders the demonstration interface with its two tabs."""
     st.set_page_config(page_title="Neuroevolución · Demo", page_icon="🧬", layout="wide")
     st.title("Neuroevolución: optimización de redes neuronales con algoritmos genéticos")
     st.caption(
