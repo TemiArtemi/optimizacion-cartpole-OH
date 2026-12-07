@@ -23,6 +23,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 - [x] Ampliación (2026-11-15): interfaz web Streamlit de demostración (`app/`: CartPole con entrenamiento en vivo y animación; Letter con configurador y búsqueda), con pruebas propias (`python3 -m tests.app_smoke_test`).
 - [x] Revisión completa (2026-12-06): código, tests, cifras y enunciado; añadidos pseudocódigo, complejidad y contrastes de Wilcoxon (`experiments.paired_tests`) a la memoria.
 - [x] Corrección de la app (2026-12-07): los 9 puntos de la revisión externa, en cuatro fases. A: arquitectura oficial `(4,16,16,2)` centralizada en `src/`, eje y métricas en episodios, leyendas por método con cifras de la memoria, búsqueda aleatoria en paralelo, guardado por método y rechazo de ficheros antiguos. B: pestaña Letter con épocas únicas (20), arranque en `DEFAULT_CONFIG`, exactitud en test vía `evaluate_config_with_test` y resultado manual obsoleto detectado. C: explicaciones en `st.expander`, referencia en hilo secundario, animación con pausa/barra y docstrings en inglés. D: 4 tests nuevos; las 7 suites quedan en verde.
+- [x] Primera pasada de revisión de la memoria (2026-12-07): autores en portada, 12 referencias todas citadas, compilación limpia con `tectonic` y cifras de la app idénticas a las de la memoria; corregidos README, `07_implementacion` y `13_uso_ia` (la interfaz solo ha *añadido* a `src/`, no lo modifica sin más) y la pestaña Letter quedó descrita al día.
 
 ### Decisiones de diseño (provisionales, confirmar con el equipo)
 
@@ -32,7 +33,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 
 ### Tarea inmediata
 
-- **Fase 4:** lectura final del equipo de la memoria (especialmente `13_uso_ia.tex`) y de la interfaz corregida (`app/`), y preparación de la presentación opcional en clase.
+- **Fase 4:** lectura conjunta del equipo de la memoria (especialmente `13_uso_ia.tex`) y de la interfaz corregida en el navegador (`app/`), y preparación de la presentación opcional en clase.
 
 ---
 
@@ -69,7 +70,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 
 ### Fase 4 — Memoria y entregables
 
-- [ ] Memoria según la estructura del enunciado (incluye apartado de uso de IA): borrador completo en `memoria/` (compila con `tectonic memoria/main.tex` desde la raíz), pendiente de revisión del equipo.
+- [ ] Memoria según la estructura del enunciado (incluye apartado de uso de IA): borrador completo en `memoria/` (compila con `tectonic memoria/main.tex` desde la raíz); primera pasada de revisión hecha (2026-12-07), pendiente la lectura conjunta del equipo.
 - [x] README definitivo con instalación, ejecución y regeneración de experimentos.
 - [x] Regeneración de tablas y figuras a partir de scripts reproducibles (AG y búsqueda aleatoria reproducen cifras idénticas entre máquinas; REINFORCE y PyTorch varían entre CPUs por BLAS, documentado). Corregido el conteo de episodios y el fitness compartido de la aleatoria (2026-12-06).
 - [ ] Presentación opcional (decidir cuando haya resultados).
