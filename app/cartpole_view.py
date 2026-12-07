@@ -39,13 +39,13 @@ RESULT_CAPTIONS: dict[str, str] = {
         "puntuación máxima de CartPole (500 pasos × 1 punto). Como cada evaluación son "
         f"{EPISODES_PER_EVALUATION} episodios, la métrica de arriba se lee directamente sobre la "
         "curva. En la memoria, con el mismo presupuesto de 9000 episodios, el AG alcanza 500 en "
-        "1261 ± 952 episodios (5 de 5 semillas)."
+        "1410 ± 952 episodios (5 de 5 semillas), el triple exacto de las 470 ± 317 evaluaciones."
     ),
     METHOD_RANDOM: (
         "La curva es el mejor fitness visto hasta cada punto y se queda plana al alcanzar 500. "
         "No hay selección ni cruce: cada candidato es una muestra independiente, así que la curva "
         "solo sube cuando por azar toca un buen controlador. En la memoria, con el mismo "
-        "presupuesto de 9000 episodios, la búsqueda aleatoria alcanza 500 en 2791 ± 2198 episodios "
+        "presupuesto de 9000 episodios, la búsqueda aleatoria alcanza 500 en 2940 ± 2198 episodios "
         "(5 de 5 semillas)."
     ),
     METHOD_REINFORCE: (
@@ -55,7 +55,7 @@ RESULT_CAPTIONS: dict[str, str] = {
         "otros dos métodos—, por lo que puede diferir del máximo de la curva. Es un método "
         "secuencial por naturaleza (cada episodio depende de los anteriores), así que no admite "
         "paralelismo. En la memoria, con el mismo presupuesto de 9000 episodios, alcanza 500 en "
-        "3 de 5 semillas con 3933 ± 1511 episodios."
+        "4 de 5 semillas con 3818 ± 2155 episodios."
     ),
 }
 TARGET_FITNESS = 500.0
