@@ -92,7 +92,7 @@ Cada experimento guarda su figura en `results/figures/` y sus datos en bruto en 
 
 ## Interfaz de demostración (Streamlit)
 
-Para la presentación opcional existe una interfaz web local que **conduce el código de `src/` sin modificarlo** (no forma parte de los entregables científicos ni afecta a los resultados):
+Para la presentación opcional existe una interfaz web local que **conduce el código de `src/` sin alterar su lógica** (los únicos cambios que ha motivado en `src/` son dos añadidos aditivos —la constante de arquitectura oficial y el protocolo de evaluación en test—, reutilizados también por los experimentos; no forma parte de los entregables científicos ni afecta a los resultados):
 
 ```bash
 python3 -m streamlit run app/main.py
@@ -101,7 +101,7 @@ python3 -m streamlit run app/main.py
 Se ejecuta desde la raíz del repositorio y se abre en el navegador (en WSL, `http://localhost:8501`):
 
 - **Pestaña CartPole-v1:** entrenamiento del AG con curva de convergencia en vivo (también búsqueda aleatoria y REINFORCE), animación del controlador aprendido o de uno guardado, y guardado de controladores en `app/controllers/` para reproducirlos al instante.
-- **Pestaña Letter Recognition:** configurador manual de los 10 hiperparámetros (el mismo `decode` del proyecto) con entrenamiento en segundos, y búsqueda automática (AG o aleatoria) con curva de exactitud, mejor configuración decodificada e historial de pruebas.
+- **Pestaña Letter Recognition:** configurador manual de los 10 hiperparámetros (el mismo `decode` del proyecto) con entrenamiento en segundos y exactitud en validación **y test** (el test se reentrena una sola vez con train+validación, como en la memoria), y búsqueda automática (AG o aleatoria) con curva de exactitud, mejor configuración decodificada e historial de pruebas. La referencia por defecto se entrena en un hilo en segundo plano para que el arranque no se bloquee.
 
 La interfaz tiene sus propias pruebas (`python3 -m tests.app_smoke_test`), incluida la renderización completa de la aplicación con `streamlit.testing` sin necesidad de navegador.
 
