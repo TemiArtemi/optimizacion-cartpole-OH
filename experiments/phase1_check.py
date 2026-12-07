@@ -7,7 +7,7 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from src.environments.cartpole_eval import evaluate_chromosome
+from src.environments.cartpole_eval import EXPERIMENT_ARCHITECTURE, evaluate_chromosome
 from src.genetic.engine import EvolutionResult, run_genetic_algorithm
 from src.genetic.operators import gaussian_mutation, one_point_crossover
 from src.genetic.random_search import run_random_search
@@ -16,7 +16,6 @@ from src.networks.numpy_mlp import random_chromosome
 from src.utils.metrics import evaluations_to_target, mean_std, success_rate
 from src.utils.plotting import plot_convergence
 
-EXPERIMENT_ARCHITECTURE: tuple[int, ...] = (4, 16, 16, 2)
 POPULATION_SIZE = 50
 MAX_EVALUATIONS = 3000
 EPISODES_PER_EVALUATION = 3

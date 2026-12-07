@@ -8,7 +8,7 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from src.environments.cartpole_eval import CartpoleBatchEvaluator
+from src.environments.cartpole_eval import EXPERIMENT_ARCHITECTURE, CartpoleBatchEvaluator
 from src.genetic.engine import (
     CrossoverFunction,
     EvolutionResult,
@@ -26,7 +26,6 @@ from src.networks.numpy_mlp import random_chromosome
 from src.utils.metrics import evaluations_to_target, mean_std, success_rate
 from src.utils.plotting import plot_convergence
 
-EXPERIMENT_ARCHITECTURE: tuple[int, ...] = (4, 16, 16, 2)
 POPULATION_SIZE = 50
 MAX_EVALUATIONS = 3000
 EPISODES_PER_EVALUATION = 3

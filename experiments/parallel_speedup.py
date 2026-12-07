@@ -9,8 +9,9 @@ import numpy as np
 
 matplotlib.use("Agg")
 
-from experiments.phase1_check import EXPERIMENT_ARCHITECTURE, init_chromosome, make_fitness
+from experiments.phase1_check import init_chromosome, make_fitness
 from src.environments.cartpole_eval import (
+    EXPERIMENT_ARCHITECTURE,
     CartpoleBatchEvaluator,
     draw_evaluation_seeds,
     evaluate_chromosome,

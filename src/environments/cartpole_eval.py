@@ -11,6 +11,7 @@ from src.networks.numpy_mlp import NumpyMLP
 from src.utils.seeding import draw_evaluation_seeds
 
 CARTPOLE_ARCHITECTURE: tuple[int, int, int] = (4, 8, 2)
+EXPERIMENT_ARCHITECTURE: tuple[int, ...] = (4, 16, 16, 2)
 
 
 @dataclass(frozen=True)
