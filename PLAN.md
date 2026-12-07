@@ -2,7 +2,7 @@
 
 Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación**. Se actualiza al cerrar cada subtarea. Los detalles técnicos no van aquí, sino en el chat y en la memoria.
 
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-07
 
 ---
 
@@ -22,6 +22,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 - [x] Fase 3 (2026-11-02): dataset UCI *Letter Recognition* documentado, red PyTorch, cromosoma mixto de hiperparámetros, evaluación paralela y experimento de comparación (AG, búsqueda aleatoria y configuración por defecto) verificado con `python -m experiments.phase3_check`.
 - [x] Ampliación (2026-11-15): interfaz web Streamlit de demostración (`app/`: CartPole con entrenamiento en vivo y animación; Letter con configurador y búsqueda), con pruebas propias (`python3 -m tests.app_smoke_test`).
 - [x] Revisión completa (2026-12-06): código, tests, cifras y enunciado; añadidos pseudocódigo, complejidad y contrastes de Wilcoxon (`experiments.paired_tests`) a la memoria.
+- [x] Corrección de la app (2026-12-07): los 9 puntos de la revisión externa, en cuatro fases. A: arquitectura oficial `(4,16,16,2)` centralizada en `src/`, eje y métricas en episodios, leyendas por método con cifras de la memoria, búsqueda aleatoria en paralelo, guardado por método y rechazo de ficheros antiguos. B: pestaña Letter con épocas únicas (20), arranque en `DEFAULT_CONFIG`, exactitud en test vía `evaluate_config_with_test` y resultado manual obsoleto detectado. C: explicaciones en `st.expander`, referencia en hilo secundario, animación con pausa/barra y docstrings en inglés. D: 4 tests nuevos; las 7 suites quedan en verde.
 
 ### Decisiones de diseño (provisionales, confirmar con el equipo)
 
@@ -31,7 +32,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 
 ### Tarea inmediata
 
-- **Fase 4:** lectura final del equipo de la memoria (especialmente `13_uso_ia.tex`) y preparación de la presentación opcional en clase.
+- **Fase 4:** lectura final del equipo de la memoria (especialmente `13_uso_ia.tex`) y de la interfaz corregida (`app/`), y preparación de la presentación opcional en clase.
 
 ---
 
