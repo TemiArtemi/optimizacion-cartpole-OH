@@ -62,7 +62,7 @@ def test_tab_uses_the_official_experiment_architecture() -> None:
 def test_manual_result_matches_detects_a_configuration_change() -> None:
     """Checks that a stored manual result only counts while the same configuration is selected."""
     chromosome = build_chromosome(2, (6, 6, 4, 4), 0, -3, -4, 0.2, 6)
-    stored: dict[str, object] = {"chromosome": chromosome, "accuracy": 0.5, "test_accuracy": 0.5}
+    stored: dict[str, object] = {"chromosome": chromosome, "accuracy": 0.5, "seed": 30_000}
     assert manual_result_matches(stored, chromosome.copy())
     assert not manual_result_matches(stored, chromosome + 1.0)
     assert not manual_result_matches(None, chromosome)

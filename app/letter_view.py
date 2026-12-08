@@ -44,6 +44,9 @@ WIDTH_OPTIONS = (16, 32, 64, 128, 256)
 LEARNING_RATE_OPTIONS = (1e-4, 1e-3, 1e-2, 1e-1)
 WEIGHT_DECAY_OPTIONS = (1e-6, 1e-5, 1e-4, 1e-3, 1e-2)
 TEST_SEED_OFFSET = 20_000
+REFERENCE_SEARCH_SECONDS = 637.9
+REFERENCE_SEARCH_EVALUATIONS = 240
+REFERENCE_EPOCHS = 20
 DEFAULT_LAYER_COUNT = len(DEFAULT_CONFIG.hidden_sizes)
 DEFAULT_WIDTH = DEFAULT_CONFIG.hidden_sizes[0]
 DEFAULT_ACTIVATION_INDEX = ACTIVATIONS.index(DEFAULT_CONFIG.activation)
@@ -140,16 +143,22 @@ def show_manual_result(chromosome: np.ndarray, default_accuracy: float) -> None:
                 "ya no describen lo que ves en la tabla. Vuelve a pulsar «Entrenar configuración»."
             )
         return
-    metric_validation, metric_test = st.columns(2)
-    metric_validation.metric(
-        "Exactitud en validación",
+    seed = int(manual_result["seed"])
+    st.metric(
+        f"Exactitud en validación (semilla {seed})",
         f"{manual_result['accuracy']:.4f}",
         delta=f"{manual_result['accuracy'] - default_accuracy:+.4f} vs. por defecto",
     )
-    metric_test.metric("Exactitud en test", f"{manual_result['test_accuracy']:.4f}")
+    if seed != DEFAULT_SEED:
+        st.caption(
+            f"La referencia se entrenó con la semilla {DEFAULT_SEED}. Con otra semilla, parte de la "
+            "diferencia es solo azar del entrenamiento (inicialización y orden de los lotes), no "
+            "mérito de la configuración."
+        )
     st.caption(
-        "El test se toca una sola vez y al final: la red se reentrena con train+validación y se "
-        "evalúa en test, el mismo protocolo que reporta la memoria."
+        "Aquí no se muestra el test a propósito: si eligieras la configuración mirándolo, dejaría "
+        "de ser una medida independiente. El test se calcula una sola vez, sobre la mejor "
+        "configuración de la búsqueda automática, como en la memoria."
     )
 
 
@@ -213,7 +222,9 @@ def render_manual_configurator(dataset: LetterDataset, epochs: int) -> None:
             options=list(WIDTH_OPTIONS),
             value=DEFAULT_BATCH_SIZE,
         )
-        train_seed = st.number_input("Semilla de entrenamiento", 0, 99999, 1, key="letter_manual_seed")
+        train_seed = st.number_input(
+            "Semilla de entrenamiento", 0, 99999, DEFAULT_SEED, key="letter_manual_seed"
+        )
         width_exponents = tuple(
             int(round(np.log2(width))) for width in widths + [16] * (4 - len(widths))
         )
@@ -230,17 +241,11 @@ def render_manual_configurator(dataset: LetterDataset, epochs: int) -> None:
         if st.button("Entrenar configuración", type="primary"):
             with st.spinner(f"Entrenando {epochs} épocas…"):
                 accuracy = evaluate_config(config, dataset, epochs=epochs, seed=int(train_seed))
-                test_accuracy = evaluate_config_with_test(
-                    config,
-                    dataset,
-                    epochs=epochs,
-                    seed=int(train_seed) + TEST_SEED_OFFSET,
-                )
             append_history("Manual", config, accuracy)
             st.session_state["letter_manual_result"] = {
                 "config": config_summary(config),
                 "accuracy": accuracy,
-                "test_accuracy": test_accuracy,
+                "seed": int(train_seed),
                 "chromosome": chromosome,
             }
     with summary_column:
@@ -269,7 +274,7 @@ def render_search_results(stored: dict[str, object]) -> None:
     st.dataframe(pd.DataFrame([stored["summary"]]), hide_index=True, width="stretch")
     st.caption(
         "La búsqueda solo mira la validación: el test se evalúa una única vez sobre la mejor "
-        "configución, reentrenada con train+validación, para no contaminar la selección."
+        "configuración, reentrenada con train+validación, para no contaminar la selección."
     )
 
 
@@ -278,9 +283,15 @@ def render_search(dataset: LetterDataset, epochs: int) -> None:
     method = st.selectbox("Método de búsqueda", METHODS, key="letter_search_method")
     budget = st.slider("Presupuesto (evaluaciones)", 40, 240, 160, 20, key="letter_budget")
     run_seed = st.number_input("Semilla de ejecución", 0, 9999, 0, key="letter_search_seed")
+    estimated_minutes = (
+        budget * REFERENCE_SEARCH_SECONDS / REFERENCE_SEARCH_EVALUATIONS * epochs / REFERENCE_EPOCHS / 60
+    )
     st.caption(
-        f"Cada evaluación entrena una red {epochs} épocas en CPU (~unos segundos) y el presupuesto "
-        "es el número de configuraciones probadas."
+        f"Cada evaluación entrena una red {epochs} épocas en CPU y el presupuesto es el número de "
+        f"configuraciones probadas ({POPULATION_SIZE} por generación). Duración orientativa: "
+        f"≈{estimated_minutes:.0f} min, a partir de los {REFERENCE_SEARCH_SECONDS:.0f} s que tardó en "
+        f"la memoria una búsqueda de {REFERENCE_SEARCH_EVALUATIONS} evaluaciones con "
+        f"{REFERENCE_EPOCHS} épocas y {WORKERS} procesos; depende del ordenador."
     )
     if st.button("Buscar", type="primary", width="stretch"):
         st.session_state["letter_run_seed"] = int(run_seed)
@@ -294,16 +305,23 @@ def render_search(dataset: LetterDataset, epochs: int) -> None:
             progress_bar = st.progress(0.0, text="Evolucionando…")
             live_chart = st.empty()
             generation_values: list[float] = []
+            generation_evaluations: list[int] = []
 
             def live_callback(stats: GenerationStats) -> None:
                 generation_values.append(stats.best_so_far)
+                generation_evaluations.append(stats.evaluations)
                 progress_bar.progress(
                     min(stats.evaluations / budget, 1.0),
                     text=f"Generación {stats.generation + 1}",
                 )
                 live_chart.line_chart(
-                    pd.DataFrame({"Mejor hasta la fecha": generation_values}),
+                    pd.DataFrame(
+                        {"Mejor hasta la fecha": generation_values},
+                        index=generation_evaluations,
+                    ),
                     height=260,
+                    x_label="Evaluaciones",
+                    y_label="Mejor exactitud en validación",
                 )
 
             with st.spinner("Buscando la mejor configuración…"):
@@ -326,7 +344,8 @@ def render_search(dataset: LetterDataset, epochs: int) -> None:
                         on_generation=live_callback,
                     )
                     seconds = time.perf_counter() - start
-            progress_bar.progress(1.0, text="Completado")
+            progress_bar.empty()
+            live_chart.empty()
         else:
             with st.spinner("Muestreando configuraciones aleatorias…"):
                 with UciBatchEvaluator(
