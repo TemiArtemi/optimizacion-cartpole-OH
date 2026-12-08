@@ -34,8 +34,9 @@ METHOD_SLUGS: dict[str, str] = {
 }
 RESULT_CAPTIONS: dict[str, str] = {
     METHOD_GENETIC: (
-        "La curva es el mejor fitness visto hasta cada punto: nunca baja porque el motor conserva "
-        "el mejor candidato de cada generación (élitismo), y se queda plana al alcanzar 500, la "
+        "La curva es el mejor fitness visto hasta cada punto: nunca baja porque el motor guarda "
+        "aparte el mejor candidato encontrado (el elitismo, además, lo copia intacto a la siguiente "
+        "generación), y se queda plana al alcanzar 500, la "
         "puntuación máxima de CartPole (500 pasos × 1 punto). Como cada evaluación son "
         f"{EPISODES_PER_EVALUATION} episodios, la métrica de arriba se lee directamente sobre la "
         "curva. En la memoria, con el mismo presupuesto de 9000 episodios, el AG alcanza 500 en "
@@ -53,8 +54,9 @@ RESULT_CAPTIONS: dict[str, str] = {
         "evalúa candidatos, cada episodio actualiza la política. La métrica de arriba reevalúa el "
         f"controlador final con {EPISODES_PER_EVALUATION} episodios —el mismo protocolo que los "
         "otros dos métodos—, por lo que puede diferir del máximo de la curva. Es un método "
-        "secuencial por naturaleza (cada episodio depende de los anteriores), así que no admite "
-        "paralelismo. En la memoria, con el mismo presupuesto de 9000 episodios, alcanza 500 en "
+        "secuencial por naturaleza: cada lote de 10 episodios se juega con la política que dejó el "
+        "lote anterior, así que solo se podrían repartir los 10 episodios de un mismo lote, y aquí "
+        "se ejecuta en serie. En la memoria, con el mismo presupuesto de 9000 episodios, alcanza 500 en "
         "4 de 5 semillas con 3818 ± 2155 episodios."
     ),
 }
@@ -176,6 +178,9 @@ def build_animation(states: np.ndarray, title: str) -> go.Figure:
             dict(
                 type="buttons",
                 showactive=False,
+                bgcolor="#f0f2f6",
+                bordercolor="#9aa0a6",
+                font=dict(color="#262730"),
                 x=0.0,
                 y=1.12,
                 xanchor="left",
@@ -410,7 +415,7 @@ def render_method_explainer() -> None:
             "🎯 ¿Qué mide el fitness?",
             "El **fitness** de un controlador es la recompensa media que obtiene en "
             f"{EPISODES_PER_EVALUATION} episodios jugados con condiciones iniciales distintas "
-            "(posición, velocidad y ángulo del carrito se muestrean al azar). Cada episodio vale "
+            "(posición y velocidad del carrito, ángulo y velocidad angular del palo se muestrean al azar). Cada episodio vale "
             "como máximo 500 puntos: un punto por cada paso que el palo se mantiene en pie, de modo "
             "que 500 es el objetivo. Valorar varios episodios en lugar de uno reduce el ruido: con "
             "un solo episodio, la misma red puede parecer excelente o pésima según la suerte del inicio.",
@@ -441,11 +446,11 @@ def render_method_explainer() -> None:
         (
             "📈 REINFORCE sin población",
             "**REINFORCE** no evalúa candidatos: entrena una sola red (la política) y la ajusta con "
-            "el gradiente de la recompensa. Tras cada episodio aumenta la probabilidad de las "
+            "el gradiente de la recompensa. Tras cada lote de 10 episodios aumenta la probabilidad de las "
             "acciones que estuvieron presentes en los momentos buenos y la reduce en los malos, "
             "restando como línea base la recompensa media del lote para que las actualizaciones no se "
-            "disparen. Como cada episodio parte del estado actual de la política, no puede "
-            "paralelizarse: por eso se muestra como un método secuencial.",
+            "disparen. Como cada lote se juega con la política que dejó el anterior, el "
+            "entrenamiento es secuencial: por eso se muestra sin evaluación paralela.",
         ),
         (
             "🎲 Búsqueda aleatoria como línea base",
@@ -478,7 +483,7 @@ def render_cartpole_tab() -> None:
             episode_budget = f"{budget * EPISODES_PER_EVALUATION:,}".replace(",", ".")
             st.caption(
                 f"REINFORCE entrena {episode_budget} episodios con esta misma semilla, de forma "
-                "secuencial: cada episodio depende de los anteriores, así que no admite paralelismo."
+                "secuencial: cada lote de 10 episodios usa la política que dejó el lote anterior."
             )
         else:
             st.caption(f"Se evaluarán {budget:,} candidatos con {EPISODES_PER_EVALUATION} episodios cada uno.".replace(",", "."))
@@ -511,7 +516,8 @@ def render_cartpole_tab() -> None:
 
                 with st.spinner("Evolucionando…"):
                     result, seconds = train_genetic(int(budget), int(run_seed), live_callback)
-                progress_bar.progress(1.0, text="Completado")
+                progress_bar.empty()
+                live_chart.empty()
             elif method == METHOD_RANDOM:
                 with st.spinner("Muestreando candidatos aleatorios…"):
                     result, seconds = train_random(int(budget), int(run_seed))
