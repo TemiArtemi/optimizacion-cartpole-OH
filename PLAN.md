@@ -2,7 +2,7 @@
 
 Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación**. Se actualiza al cerrar cada subtarea. Los detalles técnicos no van aquí, sino en el chat y en la memoria.
 
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-08
 
 ---
 
@@ -24,6 +24,7 @@ Fichero vivo y breve: refleja **qué está hecho** y **qué toca a continuación
 - [x] Revisión completa (2026-12-06): código, tests, cifras y enunciado; añadidos pseudocódigo, complejidad y contrastes de Wilcoxon (`experiments.paired_tests`) a la memoria.
 - [x] Corrección de la app (2026-12-07): los 9 puntos de la revisión externa, en cuatro fases. A: arquitectura oficial `(4,16,16,2)` centralizada en `src/`, eje y métricas en episodios, leyendas por método con cifras de la memoria, búsqueda aleatoria en paralelo, guardado por método y rechazo de ficheros antiguos. B: pestaña Letter con épocas únicas (20), arranque en `DEFAULT_CONFIG`, exactitud en test vía `evaluate_config_with_test` y resultado manual obsoleto detectado. C: explicaciones en `st.expander`, referencia en hilo secundario, animación con pausa/barra y docstrings en inglés. D: 4 tests nuevos; las 7 suites quedan en verde.
 - [x] Primera pasada de revisión de la memoria (2026-12-07): autores en portada, 12 referencias todas citadas, compilación limpia con `tectonic` y cifras de la app idénticas a las de la memoria; corregidos README, `07_implementacion` y `13_uso_ia` (la interfaz solo ha *añadido* a `src/`, no lo modifica sin más) y la pestaña Letter quedó descrita al día.
+- [x] Auditoría de la corrección de la app (2026-12-08): test retirado del configurador manual, referencia y prueba manual con la misma semilla, textos de elitismo y REINFORCE corregidos, ejes de Letter en evaluaciones y estimación de duración de la búsqueda.
 
 ### Decisiones de diseño (provisionales, confirmar con el equipo)
 
