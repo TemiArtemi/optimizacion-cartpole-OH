@@ -143,7 +143,7 @@ def show_manual_result(chromosome: np.ndarray, default_accuracy: float) -> None:
                 "ya no describen lo que ves en la tabla. Vuelve a pulsar «Entrenar configuración»."
             )
         return
-    seed = int(manual_result["seed"])
+    seed = int(manual_result.get("seed", DEFAULT_SEED))
     st.metric(
         f"Exactitud en validación (semilla {seed})",
         f"{manual_result['accuracy']:.4f}",
